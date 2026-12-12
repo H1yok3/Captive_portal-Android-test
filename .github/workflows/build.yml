@@ -1,5 +1,7 @@
 name: Build APK
 
+# Se déclenche à chaque push sur main, et peut aussi être lancé manuellement
+# depuis l'onglet "Actions" de GitHub (bouton "Run workflow").
 on:
   push:
     branches: [ main ]
@@ -27,8 +29,13 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Installer le SDK Android
-        uses: android-actions/setup-android@v3
+      # Pas besoin d'installer le SDK Android : les runners "ubuntu-latest"
+      # de GitHub en ont déjà un préinstallé (plateformes + build-tools
+      # récents), avec ANDROID_HOME / ANDROID_SDK_ROOT déjà configurés.
+      # (L'action android-actions/setup-android échoue actuellement car elle
+      # essaie d'installer le paquet "tools", retiré par Google.)
+      - name: Accepter les licences du SDK (au cas où)
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
       - name: Installer Gradle
         uses: gradle/actions/setup-gradle@v4
